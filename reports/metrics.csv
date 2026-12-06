@@ -1,0 +1,5 @@
+,Accuracy,Precision,Recall,F1,CV5_Accuracy
+Random Forest,0.888,0.887,0.888,0.887,0.878
+SVM (RBF),0.89,0.89,0.89,0.888,
+XGBoost (adulteration),0.988,0.992,0.981,0.987,
+XGBoost (adulterant type),0.983,0.983,0.983,0.983,

@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet">
+<title>AI-Based Smart Milk Quality & Purity Inspector</title>
+<style>
+:root{color-scheme:light;--bg:#F1F6F4;--bg-top:#F4F8F6;--card:#FFFFFF;--ink:#263238;--mute:#586D69;--line:#DFE8E4;--blue:#124E56;--chart-line:#124E56;--ok:#65BFA6;--warn:#F2B84B;--bad:#C94F45;--mint-wash:#EAF5F1;--amber-wash:#FFF5DF;--score-good:#124E56;--score-caution:#8A610B;--score-danger:#A33B33}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#111A1C;--bg-top:#162224;--card:#1B292B;--ink:#E8F0EE;--mute:#A9BCB8;--line:#344649;--blue:#124E56;--chart-line:#FFFFFF;--ok:#65BFA6;--warn:#F2B84B;--bad:#E07870;--mint-wash:#203A36;--amber-wash:#3B321F;--score-good:#65BFA6;--score-caution:#F2B84B;--score-danger:#F0A39C}
+*{box-sizing:border-box;scrollbar-width:none;-ms-overflow-style:none}*::-webkit-scrollbar{display:none;width:0;height:0}html,body{scrollbar-width:none;-ms-overflow-style:none}html::-webkit-scrollbar,body::-webkit-scrollbar{display:none;width:0;height:0}body{margin:0;font-family:"Manrope",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:linear-gradient(180deg,var(--bg-top) 0%,var(--bg) 280px);color:var(--ink);transition:background-color .2s,color .2s}
+header{background:linear-gradient(115deg,#103F46 0%,var(--blue) 60%,#17616A 100%);color:#fff;padding:20px 28px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;box-shadow:0 3px 14px rgba(18,78,86,.14)}
+header h1{margin:0;font-size:20px}header small{opacity:.8}
+.pill{background:rgba(255,255,255,.18);padding:5px 12px;border-radius:99px;font-size:12px}
+main{max-width:1200px;margin:24px auto;padding:0 18px;display:grid;gap:18px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;box-shadow:0 5px 18px rgba(30,67,59,.045)}
+.card h2{margin:0 0 14px;font-size:13px;letter-spacing:.055em;text-transform:uppercase;color:#315F5C}:root[data-theme="dark"] .card h2{color:#8DD6C3}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+button{border:1px solid var(--line);background:var(--card);padding:8px 14px;border-radius:9px;cursor:pointer;font-size:13px;color:var(--ink)}
+button:hover,button.on:hover{border-color:var(--ok);box-shadow:0 0 0 3px rgba(101,191,166,.18)}button:focus-visible{outline:2px solid var(--blue);outline-offset:2px}button.primary{background:var(--blue);color:#fff;border-color:var(--blue)}button.primary:hover{background:#0D4148}
+button.on{background:var(--blue);color:#fff;border-color:var(--blue)}
+#scen button.selected{background:var(--mint-wash);border-color:var(--blue);color:var(--blue);font-weight:700;box-shadow:inset 0 0 0 1px rgba(18,78,86,.12)}:root[data-theme="dark"] #scen button.selected{color:#B9E8DC;border-color:var(--ok)}
+.grid8{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.p{border:1px solid var(--line);border-radius:12px;padding:12px 13px;border-left:4px solid var(--ok);box-shadow:0 2px 7px rgba(38,50,56,.025)}
+header h1,.card h2{font-family:"Outfit","Manrope",sans-serif}
+.p,#params,.res,#hist{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.p.low,.p.high{border-left-color:var(--bad)}.p b{font-size:20px}.p small{color:var(--mute);display:block}
+.p .st{font-size:11px;font-weight:600}.ok .st{color:#2E806D}.low .st,.high .st{color:#A33B33}
+.res{display:grid;grid-template-columns:240px 1fr 1fr;gap:16px;align-items:center;min-width:0}.res>div{min-width:0}
+.big{font-size:26px;font-weight:700}.bar{height:10px;background:var(--line);border-radius:9px;overflow:hidden;margin:6px 0}
+.bar i{display:block;height:100%;border-radius:9px;transition:width .5s}
+.banner{padding:14px 16px;border-radius:11px;font-weight:600;margin-top:12px}
+.b-ok{background:var(--mint-wash);color:#124E56;border-left:4px solid var(--ok)}.b-warn{background:var(--amber-wash);color:#74520C;border-left:4px solid var(--warn)}.b-bad{background:#FBE9E7;color:#8C342D;border-left:4px solid var(--bad)}:root[data-theme="dark"] .b-ok{color:#C5EEE2}:root[data-theme="dark"] .b-warn{color:#F5D997}:root[data-theme="dark"] .b-bad{background:#482A29;color:#F3B0AA}
+table{width:100%;border-collapse:collapse;font-size:13px}th,td{padding:8px;border-bottom:1px solid var(--line);text-align:left}th{color:var(--mute);font-weight:650}tbody tr:hover{background:#F6FAF8}:root[data-theme="dark"] tbody tr:hover{background:#223437}
+.two{display:grid;grid-template-columns:1.2fr 1fr;gap:16px}
+.sl{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}.sl label{font-size:12px;color:var(--mute)}.sl input{width:100%}
+canvas{width:100%;height:190px}
+.tabs button{border-radius:9px 9px 0 0}.hide{display:none}
+img.rep{max-width:100%;border:1px solid var(--line);border-radius:10px}
+.rep{cursor:zoom-in;transition:box-shadow .18s ease}.rep:hover{box-shadow:0 5px 16px rgba(18,78,86,.14)}
+#reportZoom{position:fixed;inset:0;z-index:20;display:none;align-items:center;justify-content:center;padding:28px;background:rgba(20,35,36,.88)}#reportZoom.open{display:flex}#reportZoom img{max-width:min(96vw,1500px);max-height:88vh;object-fit:contain;background:#fff;border-radius:12px;box-shadow:0 18px 55px rgba(0,0,0,.3)}#reportZoom button{position:absolute;top:18px;right:22px;width:42px;height:42px;border:1px solid rgba(255,255,255,.5);background:#fff;color:var(--ink);font-size:24px;line-height:1}
+#themeToggle{background:rgba(255,255,255,.16);border-color:rgba(255,255,255,.34);color:#fff;font-weight:650}#themeToggle:hover{background:rgba(255,255,255,.25)}
+.note{font-size:12px;color:var(--mute);margin-top:8px}
+.group-risk{display:grid;grid-template-columns:repeat(3,minmax(90px,1fr));gap:8px;margin-top:10px}
+.group-risk div{padding:10px;border:1px solid var(--line);border-radius:11px;background:#FBFDFC}.group-risk b{display:block;font-size:18px;color:var(--blue)}.group-risk small{color:var(--mute)}
+.modebar{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.statusdot{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--bad);margin-right:6px}.statusdot.ok{background:var(--ok)}.tag{font-size:11px;border-radius:20px;padding:4px 9px;background:var(--mint-wash);color:#124E56}.workflow{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.workflow strong{font-size:14px}.calgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:9px}.calitem{padding:12px;border:1px solid var(--line);border-radius:11px;background:#FBFDFC;font-size:13px}.calitem small{display:block;color:var(--mute)}.muted{color:var(--mute)}
+:root[data-theme="dark"] .p,:root[data-theme="dark"] .group-risk div,:root[data-theme="dark"] .calitem{background:#202F31}:root[data-theme="dark"] .tag{color:#C2EAE0}:root[data-theme="dark"] .group-risk b{color:#8DD6C3}:root[data-theme="dark"] .ok .st{color:#83D7BD}:root[data-theme="dark"] .low .st,:root[data-theme="dark"] .high .st{color:#F0A39C}:root[data-theme="dark"] tbody tr:hover{background:#223437}:root[data-theme="dark"] svg path:first-child{stroke:var(--line)}:root[data-theme="dark"] svg text:not(#mqi){fill:var(--mute)}:root[data-theme="dark"] #mqi{fill:var(--ink)}
+@media(max-width:850px){.grid8,.sl{grid-template-columns:repeat(2,1fr)}.res,.two{grid-template-columns:1fr}}
+</style></head><body>
+<header><div><h1>AI-Based Smart Milk Quality &amp; Purity Inspector</h1>
+<small>PVGCOE &amp; SSDIOM Nashik · Dept. of AI &amp; DS · Prototype dashboard</small></div>
+<div class="row"><span class="pill" id="dev">Hardware Not Connected</span><span class="pill" id="clock"></span><button type="button" id="themeToggle" aria-pressed="false">☾ Dark mode</button></div></header>
+<main>
+<div class="card"><h2>Operating mode</h2>
+<div class="modebar"><button class="primary on" id="demoMode">Demo Mode</button><button id="hardwareMode">Hardware Mode</button><span class="tag" id="modeNote">Synthetic demonstration · no physical sensors connected</span></div>
+<div class="note">Demo readings are generated by software. Hardware Mode is prepared for ESP32 integration and will not invent sensor values.</div></div>
+
+<div class="card"><h2>1 · Milk sample testing</h2>
+<div id="demoControls"><div class="row" id="scen"></div>
+<div class="row" style="margin-top:10px"><button id="startTest" class="primary">▶ Start analysis</button><button id="auto">▶ Auto-stream (every 7 s)</button><button id="manualBtn">Developer: manual values</button><span class="note" id="msg">Select a scenario, then start analysis.</span></div>
+<div id="manual" class="hide" style="margin-top:12px"><div class="sl" id="sl"></div><div class="row" style="margin-top:10px"><button class="primary" id="runManual">Analyse these values</button></div></div></div>
+<div id="hardwareControls" class="hide"><div class="workflow"><span class="statusdot" id="hwDot"></span><strong id="hwState">ESP32 not connected</strong><button id="refreshDevice">Refresh connection</button></div><div class="note">Place the sample in the chamber and press Start on the connected unit. The ESP32 must send a heartbeat and sensor readings to the backend. No hardware is currently connected.</div><button class="primary" id="hwStart" disabled>Start hardware analysis</button><span class="note" id="hwMsg">Waiting for ESP32 connection.</span></div>
+<div class="note" id="workflowState">Status: Ready for sample</div></div>
+
+<div class="card"><h2>Sensor status</h2><div class="calgrid" id="sensorGrid"></div></div>
+
+<div class="card"><h2>2 · Latest sample readings <span class="tag" id="sourceTag">No sample yet</span></h2><div class="grid8" id="params"></div><div class="note">Parameter source: pH, temperature, EC and turbidity are intended sensor inputs; TDS and SNF are calculated; density and fat may be estimated depending on the final hardware method.</div></div>
+
+<div class="card"><h2>3 · AI result</h2>
+<div class="res"><div style="text-align:center"><svg viewBox="0 0 200 120" width="220"><path d="M20 105 A80 80 0 0 1 180 105" fill="none" stroke="#E2EAE7" stroke-width="16" stroke-linecap="round"/>
+<path id="arc" d="M20 105 A80 80 0 0 1 180 105" fill="none" stroke="#65BFA6" stroke-width="16" stroke-linecap="round" stroke-dasharray="251" stroke-dashoffset="251"/>
+<text id="mqi" x="100" y="92" text-anchor="middle" font-size="34" font-weight="700" fill="#263238">--</text>
+<text x="100" y="112" text-anchor="middle" font-size="11" fill="#60716E">Milk Quality Index (0–100)</text></svg></div>
+<div><small style="color:var(--mute)">Quality grade</small><div class="big" id="grade">--</div>
+<small style="color:var(--mute)">Freshness</small><div class="big" id="fresh" style="font-size:20px">--</div><div class="bar"><i id="fbar" style="width:0"></i></div></div>
+<div><small style="color:var(--mute)">Adulteration likelihood</small><div class="big" id="risk">--</div><div class="bar"><i id="rbar" style="width:0"></i></div>
+<div class="note" id="adult"></div><div class="group-risk" id="groupRisk"></div><div class="note">Prototype suitability indices only · confirm with laboratory testing.</div></div></div>
+<div class="banner b-ok" id="suit">Waiting for a sample…</div></div>
+
+<div class="two"><div class="card"><h2>MQI trend</h2><canvas id="cv" width="700" height="190"></canvas></div>
+<div class="card"><h2>Model performance (synthetic-data evaluation)</h2><table id="mt"></table>
+<div class="note">Training dataset: Synthetic · Models: Random Forest and XGBoost · Real-world validation: PENDING. These metrics do not represent hardware or laboratory accuracy.</div></div></div>
+
+<div class="card"><h2>4 · History &amp; reports</h2><div class="row"><button class="on" id="allHistory" aria-pressed="true">All</button><button id="demoHistory" aria-pressed="false">Demo only</button><button id="hardwareHistory" aria-pressed="false">Hardware only</button><button id="exportCsv">Export CSV</button></div><div style="overflow:auto;margin-top:10px"><table><thead><tr><th>Sample ID</th><th>Time</th><th>Source</th><th>pH</th><th>Temp</th><th>EC</th><th>TDS</th><th>Density</th><th>Fat</th><th>SNF</th><th>Grade</th><th>Adulteration likelihood</th><th>Infant suitability index</th><th>Patient suitability index</th><th>Adult suitability index</th><th>MQI</th><th>Freshness</th></tr></thead><tbody id="hist"></tbody></table></div><div class="note">History shows the 10 latest readings. Suitability indices are prototype screening scores, not probabilities of safe consumption.</div></div>
+
+<div class="card"><h2>Model reports</h2><div class="row"><img class="rep" src="/reports/confusion_matrices.png" width="520" alt="Model confusion matrices" title="Click to enlarge"><img class="rep" src="/reports/feature_importance.png" width="330" alt="Model feature importance" title="Click to enlarge"></div></div>
+</main>
+<div id="reportZoom" role="dialog" aria-modal="true" aria-label="Enlarged model report" tabindex="-1"><button type="button" aria-label="Close enlarged chart">×</button><img alt="Enlarged model report chart"></div>
+<script>
+const P=[["pH","pH",""],["Temperature","Temperature","°C"],["TDS","TDS","ppm"],["EC","EC","mS/cm"],["Turbidity","Turbidity","NTU"],["Density","Density","g/mL"],["Fat","Fat","%"],["SNF","SNF","%"]];
+const PARAM_SOURCE={pH:"Sensor measured",Temperature:"Sensor measured",TDS:"Calculated from EC",EC:"Sensor measured",Turbidity:"Sensor measured",Density:"Load-cell measurement / estimate",Fat:"Optical estimate",SNF:"Calculated estimate"};
+const RNG={pH:[6.2,8,.01,6.7],Temperature:[0,35,.5,8],TDS:[1200,3400,10,2400],EC:[2.5,6.5,.05,4.8],Turbidity:[1200,3200,10,2400],Density:[1.02,1.04,.0005,1.0295],Fat:[1.5,6,.05,4.0],SNF:[6,11,.05,8.7]};
+const g=(m,s)=>{let u=0,v=0;while(!u)u=Math.random();while(!v)v=Math.random();return m+s*Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v)};
+function sample(k){const r={pH:g(6.7,.05),Temperature:g(8,2),EC:g(4.8,.2),Fat:g(4,.25),SNF:g(8.7,.15),Density:g(1.0295,.0008),Turbidity:g(2400,100)};r.TDS=r.EC*500+g(0,40);
+if(k=="water"){const f=.72+Math.random()*.18;["Fat","SNF","EC","TDS","Turbidity"].forEach(x=>r[x]*=f);r.Density=1+(r.Density-1)*f}
+if(k=="urea"){r.pH+=.4;r.EC+=.5;r.TDS+=280;r.SNF+=.4}
+if(k=="detergent"){r.pH+=.9;r.EC+=.6;r.TDS+=320;r.Turbidity-=350}
+if(k=="sugar"){r.Density+=.004;r.SNF+=1;r.Turbidity+=300;r.EC-=.3;r.TDS-=150}
+if(k=="spoiled"){r.pH-=.7;r.Temperature=20+Math.random()*12;r.EC+=.4;r.TDS+=200;r.Turbidity+=200}
+for(const x in r)r[x]=+r[x].toFixed(x=="Density"?4:2);return r}
+const SC=[["pure","🥛 Pure milk"],["water","💧 Watered"],["urea","🧪 Urea"],["detergent","🧼 Detergent"],["sugar","🍬 Sugar / starch"],["spoiled","🦠 Spoiled"]];
+const $=id=>document.getElementById(id);
+let activeMode="synthetic", selectedScenario="pure", historySource="all", latestRows=[];
+const themeToggle=$("themeToggle");function setTheme(theme){document.documentElement.dataset.theme=theme;const dark=theme==="dark";themeToggle.textContent=dark?"☀ Light mode":"☾ Dark mode";themeToggle.setAttribute("aria-pressed",String(dark));try{localStorage.setItem("milk-theme",theme)}catch(e){}if(typeof drawMqiTrend==="function")drawMqiTrend(latestRows)};try{setTheme(localStorage.getItem("milk-theme")==="dark"?"dark":"light")}catch(e){setTheme("light")}themeToggle.onclick=()=>setTheme(document.documentElement.dataset.theme==="dark"?"light":"dark");
+SC.forEach(([k,t])=>{const b=document.createElement("button");b.textContent=t;b.setAttribute("aria-pressed","false");b.onclick=()=>{selectedScenario=k;document.querySelectorAll("#scen button").forEach(x=>{const active=x===b;x.classList.toggle("selected",active);x.setAttribute("aria-pressed",String(active))});$("msg").textContent="Selected: "+t+". Press Start analysis."};$("scen").appendChild(b)});
+P.forEach(([k,l])=>{const[a,b,s,d]=RNG[k];$("sl").insertAdjacentHTML("beforeend",`<div><label>${l}: <b id="v_${k}">${d}</b></label><input type="range" id="s_${k}" min="${a}" max="${b}" step="${s}" value="${d}" oninput="$('v_${k}').textContent=this.value"></div>`)});
+$("manualBtn").onclick=()=>$("manual").classList.toggle("hide");
+$("runManual").onclick=()=>{const r={};P.forEach(([k])=>r[k]=+$("s_"+k).value);runDemo(r)};
+$("startTest").onclick=()=>runDemo(sample(selectedScenario));
+let timer=null;$("auto").onclick=function(){if(timer){clearInterval(timer);timer=null;this.classList.remove("on");this.textContent="▶ Auto-stream (every 7 s)"}else{this.classList.add("on");this.textContent="⏸ Streaming…";const f=()=>{if(activeMode==="synthetic")runDemo(sample(["pure","pure","water","urea","detergent","sugar","spoiled"][Math.floor(Math.random()*7)]))};f();timer=setInterval(f,7000)}};
+const zoom=$("reportZoom"),zoomImage=zoom.querySelector("img");document.querySelectorAll("img.rep").forEach(img=>img.onclick=()=>{zoomImage.src=img.src;zoomImage.alt=img.alt;zoom.classList.add("open");zoom.focus()});const closeZoom=()=>{zoom.classList.remove("open");zoomImage.removeAttribute("src")};zoom.querySelector("button").onclick=closeZoom;zoom.onclick=e=>{if(e.target===zoom)closeZoom()};document.addEventListener("keydown",e=>{if(e.key==="Escape"&&zoom.classList.contains("open"))closeZoom()});
+async function runDemo(r){if(activeMode!=="synthetic")return;$("workflowState").textContent="Status: Measuring sample…";$("startTest").disabled=true;await new Promise(resolve=>setTimeout(resolve,700));r.device="DEMO-SIMULATOR";try{const res=await fetch("/api/demo/readings",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(r)});if(!res.ok)throw new Error(await res.text());const data=await res.json();show(data);$("workflowState").textContent="Status: Analysis completed · "+data.sample_id;$("msg").textContent="Synthetic demo result saved separately.";await loadHist()}catch(e){$("workflowState").textContent="Status: Analysis failed";$("msg").textContent=e.message}finally{$("startTest").disabled=false}}
+async function send(r){return runDemo(r)}
+function show(d){const r=d.reading,good="var(--score-good)",caution="var(--score-caution)",danger="var(--score-danger)";$("sourceTag").textContent=(d.data_source||"preview_only").toUpperCase()+" · "+(d.sample_id||"not saved");$("params").innerHTML=P.map(([k,l,u])=>`<div class="p ${d.status[k]}"><small>${l}</small><b>${r[k]}</b> <small style="display:inline">${u}</small><span class="st">${d.status[k]=="ok"?"✔ normal":d.status[k]=="low"?"▼ below normal":"▲ above normal"}</span><small>${PARAM_SOURCE[k]}</small></div>`).join("");
+const m=d.mqi,col=m>=75?"#65BFA6":m>=50?"#F2B84B":"#C94F45";$("mqi").textContent=Math.round(m);$("arc").style.stroke=col;$("arc").style.strokeDashoffset=251*(1-m/100);
+$("grade").textContent=d.grade;$("grade").style.color=d.grade=="High"?good:d.grade=="Medium"?caution:danger;
+$("fresh").textContent=d.fresh_label+" ("+Math.round(d.freshness)+"/100)";$("fresh").style.color=d.freshness>=60?good:d.freshness>=35?caution:danger;$("fbar").style.width=d.freshness+"%";$("fbar").style.background=d.freshness>=60?"#65BFA6":d.freshness>=35?"#F2B84B":"#C94F45";
+$("risk").textContent=(d.adulteration_risk*100).toFixed(0)+"%";$("risk").style.color=d.adulteration_risk<.3?good:d.adulteration_risk<.6?caution:danger;$("rbar").style.width=d.adulteration_risk*100+"%";$("rbar").style.background=d.adulteration_risk<.3?"#65BFA6":d.adulteration_risk<.6?"#F2B84B":"#C94F45";
+const lab={pure:"No adulterant pattern",water:"Water addition",urea:"Urea pattern",detergent:"Detergent pattern",sugar_starch:"Sugar / starch pattern",spoiled:"Spoilage (souring) pattern"};
+$("adult").textContent="Most likely pattern: "+lab[d.adulterant]+" ("+(d.adulterant_proba[d.adulterant]*100).toFixed(0)+"%)";
+const gs=d.suitability_by_group||{};$('groupRisk').innerHTML=[["infants","Infants"],["patients","Patients"],["adults","Adults"]].map(([k,label])=>`<div><small>${label} suitability index</small><b>${(gs[k]??0).toFixed(1)}%</b></div>`).join("");
+const s=d.suitability;$("suit").textContent="Screening: "+s;$("suit").className="banner "+(s.startsWith("Screen flagged")?"b-bad":s.startsWith("No issue flagged")?"b-ok":"b-warn")}
+function drawMqiTrend(rows){
+const canvas=$("cv"),ctx=canvas.getContext("2d"),w=700,h=190,values=rows.slice().reverse().map(x=>Number(x.mqi)||0);
+const points=values.map((v,i)=>({x:30+i*(660/Math.max(values.length-1,1)),y:170-v*1.6})),curve=[];
+const css=getComputedStyle(document.documentElement),gridColor=css.getPropertyValue("--line").trim(),mutedColor=css.getPropertyValue("--mute").trim(),lineColor=css.getPropertyValue("--chart-line").trim(),dotColor=css.getPropertyValue("--ok").trim();
+ctx.clearRect(0,0,w,h);ctx.strokeStyle=gridColor;ctx.fillStyle=mutedColor;ctx.font="11px sans-serif";
+[0,25,50,75,100].forEach(v=>{const y=170-v*1.6;ctx.beginPath();ctx.moveTo(30,y);ctx.lineTo(690,y);ctx.stroke();ctx.fillText(v,4,y+4)});
+for(let i=0;i<points.length-1;i++){const p0=points[Math.max(0,i-1)],p1=points[i],p2=points[i+1],p3=points[Math.min(points.length-1,i+2)],dx=p2.x-p1.x,c1={x:p1.x+dx/6,y:p1.y+(p2.y-p0.y)/6},c2={x:p2.x-dx/6,y:p2.y-(p3.y-p1.y)/6};for(let j=0;j<24;j++){const t=j/24,u=1-t;curve.push({x:u*u*u*p1.x+3*u*u*t*c1.x+3*u*t*t*c2.x+t*t*t*p2.x,y:u*u*u*p1.y+3*u*u*t*c1.y+3*u*t*t*c2.y+t*t*t*p2.y})}}
+if(points.length)curve.push(points[points.length-1]);
+const draw=progress=>{ctx.clearRect(0,0,w,h);ctx.strokeStyle=gridColor;ctx.fillStyle=mutedColor;ctx.font="11px sans-serif";[0,25,50,75,100].forEach(v=>{const y=170-v*1.6;ctx.beginPath();ctx.moveTo(30,y);ctx.lineTo(690,y);ctx.stroke();ctx.fillText(v,4,y+4)});if(curve.length>1){const n=Math.max(2,Math.ceil(curve.length*progress));ctx.strokeStyle=lineColor;ctx.lineWidth=2.5;ctx.lineCap="round";ctx.lineJoin="round";ctx.beginPath();ctx.moveTo(curve[0].x,curve[0].y);for(let i=1;i<n;i++)ctx.lineTo(curve[i].x,curve[i].y);ctx.stroke()}if(progress>=1){ctx.fillStyle=dotColor;points.forEach(p=>{ctx.beginPath();ctx.arc(p.x,p.y,3,0,Math.PI*2);ctx.fill()})}};
+if(values.length<2||window.matchMedia("(prefers-reduced-motion: reduce)").matches){draw(1);return}
+const start=performance.now(),duration=1800,frame=now=>{const p=Math.min((now-start)/duration,1);draw(p);if(p<1)requestAnimationFrame(frame)};requestAnimationFrame(frame)
+}
+async function loadHist(){const h=await (await fetch("/api/history?limit=10&source="+historySource)).json();latestRows=h;
+$("hist").innerHTML=h.map(x=>`<tr><td>${x.sample_id||"—"}</td><td>${new Date(x.ts*1000).toLocaleString()}</td><td>${x.data_source||"synthetic"}</td><td>${x.pH}</td><td>${x.Temperature}</td><td>${x.EC}</td><td>${x.TDS}</td><td>${x.Density}</td><td>${x.Fat}</td><td>${x.SNF}</td><td>${x.grade}</td><td>${(x.adulteration_risk*100).toFixed(0)}%</td><td>${Number(x.suitability_infants).toFixed(1)}%</td><td>${Number(x.suitability_patients).toFixed(1)}%</td><td>${Number(x.suitability_adults).toFixed(1)}%</td><td><b>${x.mqi}</b></td><td>${x.fresh_label} (${Math.round(x.freshness)}/100)</td></tr>`).join("");
+drawMqiTrend(h)}
+async function loadMetrics(){const m=await (await fetch("/api/metrics")).json();
+$("mt").innerHTML="<tr><th>Model</th><th>Accuracy</th><th>Precision</th><th>Recall</th><th>F1</th></tr>"+Object.entries(m).map(([k,v])=>`<tr><td>${k}</td><td>${v.Accuracy.toFixed(3)}</td><td>${v.Precision.toFixed(3)}</td><td>${v.Recall.toFixed(3)}</td><td>${v.F1.toFixed(3)}</td></tr>`).join("")}
+async function refreshDevice(){try{const d=await(await fetch("/api/device/status")).json();const ok=d.connected;$("dev").textContent=ok?"ESP32 Connected":"Hardware Not Connected";$("hwDot").className="statusdot "+(ok?"ok":"");$("hwState").textContent=ok?"ESP32 connected · "+(d.device_id||"device"):"ESP32 not connected";$("hwStart").disabled=!ok;$("hwMsg").textContent=ok?"Device heartbeat received. Awaiting actual sensor reading.":"Waiting for ESP32 connection."}catch(e){$("hwMsg").textContent="Unable to check device status."}}
+async function loadSensors(){const s=await fetch("/api/sensors/status").then(r=>r.json());$("sensorGrid").innerHTML=Object.keys(s).map(k=>`<div class="calitem"><b>${k}</b><small>${s[k].status==="available"?"Connected":"Not connected"}</small></div>`).join("")}
+$("demoMode").onclick=()=>{activeMode="synthetic";$("demoMode").classList.add("primary","on");$("hardwareMode").classList.remove("primary","on");$("demoControls").classList.remove("hide");$("hardwareControls").classList.add("hide");$("modeNote").textContent="Synthetic demonstration · software-generated readings";$("workflowState").textContent="Status: Ready for demo sample"};
+$("hardwareMode").onclick=()=>{activeMode="hardware";$("hardwareMode").classList.add("primary","on");$("demoMode").classList.remove("primary","on");$("demoControls").classList.add("hide");$("hardwareControls").classList.remove("hide");$("modeNote").textContent="Hardware mode · waiting for real ESP32 sensor data";refreshDevice();$("workflowState").textContent="Status: Waiting for hardware"};
+$("refreshDevice").onclick=refreshDevice;$("hwStart").onclick=()=>{$("hwMsg").textContent="Start the sample from the ESP32 unit. Results will appear when its POST /api/readings request arrives."};
+[["allHistory","all"],["demoHistory","synthetic"],["hardwareHistory","hardware"]].forEach(([id,src])=>$(id).onclick=()=>{historySource=src;[["allHistory","all"],["demoHistory","synthetic"],["hardwareHistory","hardware"]].forEach(([buttonId,buttonSource])=>{const active=buttonSource===src;$(buttonId).classList.toggle("on",active);$(buttonId).setAttribute("aria-pressed",String(active))});loadHist()});
+$("exportCsv").onclick=()=>{if(!latestRows.length)return;const cols=["sample_id","ts","data_source","pH","Temperature","TDS","EC","Turbidity","Density","Fat","SNF","grade","adulteration_risk","suitability_infants","suitability_patients","suitability_adults","mqi","freshness","fresh_label"];const csv=[cols.join(","),...latestRows.map(r=>cols.map(k=>JSON.stringify(r[k]??"")).join(","))].join("\n");const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv"}));a.download="milk_quality_history.csv";a.click();URL.revokeObjectURL(a.href)};
+setInterval(()=>$("clock").textContent=new Date().toLocaleString(),1000);loadHist();loadMetrics();loadSensors();refreshDevice();setInterval(refreshDevice,5000);
+</script></body></html>
