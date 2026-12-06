@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 # AI-Based Smart Milk Quality & Purity Inspector
 
 FastAPI + HTML dashboard prototype using existing Random Forest and XGBoost models.
@@ -94,3 +95,7 @@ The dashboard reports the model's adulteration likelihood separately from protot
 ## Calibration status
 
 Sensors are shown as `not_configured` until the hardware is installed and calibration information is saved. This software does not perform physical sensor calibration automatically.
+=======
+# Ai-based-Milk-Quality-and-Purity-Inspector
+For Infants , Patient and Adults Milk Purity Inspector 
+>>>>>>> aa9d4cca1364ad725ca30f6ce25e69d447041223
